@@ -22,7 +22,7 @@ venv/bin/ansible-playbook recryptor.yml --tags recryptor-prepare
 venv/bin/ansible-playbook hosts.yml s3.yml pki.yml keycloak.yml openbao.yml recryptor.yml cvmfs.yml galaxy.yml pulsar.yml
 ```
 
-Secrets go in `group_vars/all/secrets.yml` (not in git): `galaxy_database_password`, `galaxy_id_secret`, `pulsar_private_token`, `recryptor_private_key_passphrase`, `recryptor_compute_client_secret`, `rustfs_root_access_key`, `rustfs_root_secret_key`, `rustfs_demo_access_key`, `rustfs_demo_secret_key`, `galaxy_vault_encryption_key`, `galaxy_keycloak_client_secret`, `keycloak_postgres_user`, `keycloak_postgres_password`, `keycloak_db_user`, `keycloak_db_password`, `keycloak_admin_user`, `keycloak_admin_password`.
+Secrets go in `group_vars/all/secrets.yml`, which is not in git. Copy `group_vars/all/secrets.yml.sample` to it and fill in every value; the sample says what each one is for and how to make it.
 
 To test another Galaxy commit, set `galaxy_commit_id` in `group_vars/galaxyservers/galaxy.yml` and rerun `galaxy.yml pulsar.yml`.
 
@@ -93,7 +93,7 @@ The compute service does not log in to OpenBao itself. It reads a token from `/r
 
 Root owns the two secrets on the VM. The AppRole secret ID and the compute key passphrase are systemd credentials in `/etc/credstore.encrypted/`, encrypted with the host key. systemd gives each one only to its own unit, in `/run/credentials/<unit>/`, while the unit runs. The passphrase credential is written only once, because the compute passphrase cannot change (see the recryptor README). If `recryptor_private_key_passphrase` differs from it, `recryptor.yml` stops. Replacing the secret ID and the behaviour while OpenBao is sealed are in [RECRYPTOR-AUTH-OPERATIONS.md](RECRYPTOR-AUTH-OPERATIONS.md#openbao-operations).
 
-The first run initialises OpenBao with 3 unseal keys, of which 2 are needed. The keys and the root token are saved only on the control node, in `openbao-init.json` in `semsec_pki_dir`. OpenBao is sealed again after every restart or reboot; rerun `openbao.yml` to unseal it.
+The first run initialises OpenBao with 3 unseal keys, of which 2 are needed. The keys and the root token are saved only on the control node, in `openbao-init.json` in `semsec_pki_dir`. Keep a backup of that folder: without the unseal keys, OpenBao and the recryptor's compute keys in it cannot be used again. OpenBao is sealed again after every restart or reboot; rerun `openbao.yml` to unseal it.
 
 If the Keycloak compute client secret changes, `openbao.yml` updates it in OpenBao and restarts a running recryptor, because the recryptor reads the secret only at startup.
 
