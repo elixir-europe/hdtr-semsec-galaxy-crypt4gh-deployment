@@ -10,7 +10,7 @@ export CURL_CA_BUNDLE=$HOME/semsec-pki/ca.pem
 D=$(cd "$(dirname "$0")/.." && pwd)
 SEC=$D/group_vars/all/secrets.yml
 VARS=$D/group_vars/all/semsec.yml
-py=$D/../venv/bin/python
+py=$D/venv/bin/python
 val() { $py -c "import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))[sys.argv[2]])" "$1" "$2"; }
 AK=$(val $SEC rustfs_demo_access_key); SK=$(val $SEC rustfs_demo_secret_key)
 EP=$(val $VARS s3_endpoint); BK=$(val $VARS s3_demo_bucket)

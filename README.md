@@ -1,6 +1,6 @@
 # SemSec demo deployment (Crypt4GH Galaxy at BSC)
 
-Galaxy with Add Crypt4GH-encrypted datasets with server-managed compute grants ([galaxy#23986](https://github.com/galaxyproject/galaxy/pull/23986)), a separate Pulsar host (REST, no shared filesystem), an S3 server for user-defined storages and the [crypt4gh-recryptor-service](https://github.com/elixir-europe/crypt4gh-recryptor-service) compute service, on three Ubuntu 24.04 VMs. Uses the galaxyproject roles directly; the rest of this repo is not used.
+Galaxy with Add Crypt4GH-encrypted datasets with server-managed compute grants ([galaxy#23986](https://github.com/galaxyproject/galaxy/pull/23986)), a separate Pulsar host (REST, no shared filesystem), an S3 server for user-defined storages and the [crypt4gh-recryptor-service](https://github.com/elixir-europe/crypt4gh-recryptor-service) compute service, on three Ubuntu 24.04 VMs. Uses the galaxyproject roles directly.
 
 | Host | Runs |
 |---|---|
@@ -17,10 +17,9 @@ The recryptor needs its certificates, the Pulsar client certificate and OpenBao 
 On the login node the venv is in the repo root (uv works without `python3-venv`): `uv venv --seed venv && VIRTUAL_ENV=$PWD/venv uv pip install ansible==10.7.0`.
 
 ```
-cd semsec
-../venv/bin/ansible-galaxy role install -r requirements.yml -p roles
-../venv/bin/ansible-playbook recryptor.yml --tags recryptor-prepare
-../venv/bin/ansible-playbook hosts.yml s3.yml pki.yml keycloak.yml openbao.yml recryptor.yml cvmfs.yml galaxy.yml pulsar.yml
+venv/bin/ansible-galaxy role install -r requirements.yml -p roles
+venv/bin/ansible-playbook recryptor.yml --tags recryptor-prepare
+venv/bin/ansible-playbook hosts.yml s3.yml pki.yml keycloak.yml openbao.yml recryptor.yml cvmfs.yml galaxy.yml pulsar.yml
 ```
 
 Secrets go in `group_vars/all/secrets.yml` (not in git): `galaxy_database_password`, `galaxy_id_secret`, `pulsar_private_token`, `recryptor_private_key_passphrase`, `recryptor_compute_client_secret`, `rustfs_root_access_key`, `rustfs_root_secret_key`, `rustfs_demo_access_key`, `rustfs_demo_secret_key`, `galaxy_vault_encryption_key`, `galaxy_keycloak_client_secret`, `keycloak_postgres_user`, `keycloak_postgres_password`, `keycloak_db_user`, `keycloak_db_password`, `keycloak_admin_user`, `keycloak_admin_password`.
@@ -54,7 +53,7 @@ The pinned Galaxy revision writes compute headers and key references in the job'
 
 The normal `pki.yml` run issues a separate Pulsar client key and certificate on the control node and delivers them to Pulsar and the public leaf to the recryptor. The delivery requires an existing Pulsar service group. It places the pair in `/etc/ssl/semsec/recryptor-client/` on Pulsar, with directory mode `0750` and key mode `0640`, owned by root and grouped to the Pulsar user. It copies only the public leaf to `recryptor_pulsar_client_certificate` on the recryptor; the default is `/etc/ssl/semsec/recryptor-pulsar-client.pem`. If that path is overridden, its parent directory must already exist. The public leaf delivery does not restart the recryptor. The Galaxy destination is configured to use the pair on Pulsar and the private listener on port `61359`; this configuration has not been deployed or verified.
 
-Do not enable the path until the required boundary and delivery are resolved. After separately authorized deployment, operators must verify the boundary and delivery as described in the [deployment checks](../docs/superpowers/specs/2026-12-03-semsec-recryptor-auth-deployment-design.md#acceptance-and-verification). Do not report the boundary as verified until those checks pass. The recryptor must pin only that public leaf, not the issuing CA. Coordinate renewal and service reload while the protected workflow is paused; do not use an unattended PKI run to switch the single trusted pin.
+Do not enable the path until the required boundary and delivery are resolved. After separately authorized deployment, operators must verify the boundary and delivery as described in the [deployment checks](docs/superpowers/specs/2026-12-03-semsec-recryptor-auth-deployment-design.md#acceptance-and-verification). Do not report the boundary as verified until those checks pass. The recryptor must pin only that public leaf, not the issuing CA. Coordinate renewal and service reload while the protected workflow is paused; do not use an unattended PKI run to switch the single trusted pin.
 
 ## Keycloak
 

@@ -1,0 +1,5 @@
+/venv/
+/roles/
+/.tmp/
+/.idea/
+/group_vars/all/secrets.yml
