@@ -73,7 +73,7 @@ crypt4gh-recryptor-service user
 
 The settings file the service writes, `c4gh_recryptor_user/c4gh_config.yml`, shows `localhost` for the compute service and `null` for the sign-in settings. The `C4GH_RECRYPTOR_USER_` variables take priority, so set them each time you start the service, or write the values in the file once.
 
-When it has started, the service opens your browser at the SemSec sign-in page. Sign in with your SemSec account. If no browser opens (for example in WSL), copy the sign-in link the service prints into your browser. The sign-in lasts until its token expires; then restart the service and sign in again.
+When it has started, the service opens your browser at the SemSec sign-in page. Sign in with your SemSec account. If no browser opens (for example in WSL), copy the sign-in link the service prints into your browser. The sign-in lasts 25 minutes; then restart the service and sign in again.
 
 Leave it running. In a second window, check it answers:
 
@@ -142,7 +142,7 @@ You can also use your own S3 storage: in User, Preferences, Manage Your Galaxy S
 ## 6. Upload, authorize and run
 
 1. Upload `reads.fastqsanger.c4gh` (on Windows from `C:\Users\Public\`, otherwise from `~/semsec/`). Galaxy detects the encryption and gives it the type `fastqsanger.c4gh`.
-2. Expand the dataset and click the key icon. The browser asks your user service, and the dataset shows as authorized, with an expiry date.
+2. Expand the dataset and click the key icon. The browser asks your user service, and the dataset shows as authorized, with an expiry date. The first time, Chrome asks whether Galaxy may access other apps and services on this device: allow it, since the user service is one of them.
 3. Run "Concatenate datasets" (`cat1`) on it. The job runs on the separate Pulsar host and its output is encrypted for you.
 
 ## 7. Import a file from the EGA Live Outbox
@@ -186,7 +186,7 @@ crypt4gh decrypt --sk c4gh_recryptor_user/user_keys/user_key.priv < ~/Downloads/
 
 - "Could not reach the user service": the service from step 2 isn't running, or the browser doesn't trust its certificate (step 3).
 - An error mentioning the compute service: the user service can't reach `recryptor.semsec.bsc.es`. Check with `curl -sS -X POST https://recryptor.semsec.bsc.es/get_compute_key_info` (on Windows, in WSL). A reachable service answers "Authentication required", since the check sends no sign-in token.
-- An error about authentication or sign-in: the user service has no valid sign-in. Restart it and sign in again (step 2).
+- An error about authentication or sign-in: the user service has no valid sign-in, for example because the 25 minutes have passed. Restart it and sign in again (step 2).
 - The service still calls the old compute address after you changed it: the first start wrote the settings to `c4gh_recryptor_user/c4gh_config.yml`. Set `host` and `port` in its `compute` section as well.
 - The service stops at the start and names a variable that starts with `C4GH_RECRYPTOR_` but not with `C4GH_RECRYPTOR_USER_`: it is a name from an earlier version. Remove it from your environment.
 - The service stops at the start and names settings in `c4gh_recryptor_user/c4gh_config.yml` that it does not know: the file is from an earlier version. Remove the file and start again; the service writes a new one. Keep `c4gh_recryptor_user/user_keys/`.
