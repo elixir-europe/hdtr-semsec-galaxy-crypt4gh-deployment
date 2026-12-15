@@ -17,7 +17,8 @@ recryptor_keycloak_audience: "{{ recryptor_compute_client_id }}"
 recryptor_keycloak_issuer: https://auth.semsec.bsc.es/realms/semsec
 # Compute checks tokens over the internal network; Keycloak still issues tokens for the public name
 recryptor_keycloak_introspection_url: https://semsec-keycloak:8443/realms/semsec/protocol/openid-connect/token/introspect
-semsec_recryptor_revision: 114fbce8b9dcc2acb1dbbde481975235e266755d
+# Release v0.9.0 (tag D7.2-crypt4gh-recryptor), described in deliverable D7.2
+semsec_recryptor_revision: 6768934c09fdf1e2c03a468f01b355fb62e312c8
 
 # OpenBao on the recryptor VM keeps the compute keys, claims and the Keycloak client secret
 recryptor_openbao_address: https://semsec-recryptor:8443
