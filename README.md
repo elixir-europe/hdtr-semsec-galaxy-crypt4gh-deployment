@@ -111,7 +111,7 @@ To set one up, in User, Preferences, Manage Your Remote File Sources, create one
 
 The same file also has a "FEGA Spain Outbox" template, for `outbox.spain.ega-archive.org` on port 2233, which takes the same EGA login. BSC opened port 22 and port 2233 from semsec-galaxy for these.
 
-The walltime limit is 1 hour. Galaxy only accepts compute keypairs valid for 1 day + the walltime + 1 hour, and the compute service only renews them in their last day, so authorizing fails for "walltime + 1 hour" before each renewal (see UPSTREAM.md). A short walltime keeps that window small.
+There is no walltime limit. Galaxy only accepts compute keypairs valid for 1 day + the walltime + 1 hour, which is 1 day + 1 hour without a limit, and the compute service only renews them in their last day. So authorizing fails for 1 hour before each renewal, and a protected job sent just before that hour must finish within it. The cause is in the recryptor ([issue 17](https://github.com/elixir-europe/crypt4gh-recryptor-service/issues/17)). Galaxy doesn't apply its walltime limit to Pulsar jobs, so a limit would only widen that window.
 
 ## Tests
 
