@@ -163,3 +163,7 @@ Its settings are in `/srv/recryptor/usertest/c4gh_recryptor_user/c4gh_config.yml
 The user key pair is in `/srv/recryptor/usertest/c4gh_recryptor_user/user_keys/`. Without a terminal, the service cannot make a new pair. To start again with a new throwaway key, make it first, as `recryptor` in `/srv/recryptor/usertest`: `crypt4gh-keygen --nocrypt --sk c4gh_recryptor_user/user_keys/user_key.priv --pk c4gh_recryptor_user/user_keys/user_key.pub`.
 
 Results and open problems: [UPSTREAM.md](UPSTREAM.md).
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE), as for the [crypt4gh-recryptor-service](https://github.com/elixir-europe/crypt4gh-recryptor-service).
