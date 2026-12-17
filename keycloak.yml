@@ -1,5 +1,5 @@
 ---
-# Keycloak and its PostgreSQL in Docker Compose under /opt/keycloak, plus the semsec realm and the galaxy client.
+# Keycloak and its PostgreSQL in Docker Compose under /opt/keycloak, plus the semsec realm and its galaxy and recryptor clients.
 # The realm and its users live in the database; this playbook never deletes them.
 - name: Keycloak
   hosts: keycloakservers
@@ -9,7 +9,6 @@
     keycloak_postgres_version: 18
     keycloak_dir: /opt/keycloak
     keycloak_hostname: auth.semsec.bsc.es
-    keycloak_features: "preview,token-exchange,admin-fine-grained-authz:v1"
   tasks:
     - name: Keycloak directories
       ansible.builtin.file:

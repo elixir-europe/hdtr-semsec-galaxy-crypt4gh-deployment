@@ -189,7 +189,7 @@
         mode: "0640"
       when: recryptor_install is changed
 
-    # Root installs the CA in the system store, so the service's own mkcert -install is a no-op
+    # Root installs the CA in the system store, so the service's own mkcert -install is a no-op (recryptor issue 14)
     - name: Create mkcert CA and install it in the system trust store
       ansible.builtin.command: mkcert -install
       environment:

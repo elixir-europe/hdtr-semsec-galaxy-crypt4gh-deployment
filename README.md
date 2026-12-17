@@ -57,13 +57,13 @@ Do not enable the path until the required boundary and delivery are resolved. Af
 
 ## Keycloak
 
-Keycloak runs on semsec-keycloak in Docker Compose under `/opt/keycloak`, next to its own PostgreSQL, and is public at `https://auth.semsec.bsc.es` through the login node. `keycloak.yml` writes the Compose file, puts the secrets in `/opt/keycloak/keycloak.env` (readable by root only) and starts both containers. It then makes sure the `semsec` realm and the `galaxy` client exist. Users and the rest of the realm live only in the database, and the playbook leaves them alone. `pki.yml` installs the certificate in `/opt/keycloak/certs`, which the Compose file mounts into the container for HTTPS on port 8443. Only port 8443 is published: PostgreSQL (5432) is only reachable inside Docker. Keycloak runs in production mode (`start`) with its hostname set to `auth.semsec.bsc.es`, so it builds its links from that name whatever host the request came in on.
+Keycloak runs on semsec-keycloak in Docker Compose under `/opt/keycloak`, next to its own PostgreSQL, and is public at `https://auth.semsec.bsc.es` through the login node. `keycloak.yml` writes the Compose file, puts the secrets in `/opt/keycloak/keycloak.env` (readable by root only) and starts both containers. It then makes sure the `semsec` realm and the clients `galaxy`, `recryptor-user` and `recryptor-compute` exist. Users and the rest of the realm live only in the database, and the playbook leaves them alone. `pki.yml` installs the certificate in `/opt/keycloak/certs`, which the Compose file mounts into the container for HTTPS on port 8443. Only port 8443 is published: PostgreSQL (5432) is only reachable inside Docker. Keycloak runs in production mode (`start`) with its hostname set to `auth.semsec.bsc.es`, so it builds its links from that name whatever host the request came in on. It runs without preview features or token exchange: a client allowed to exchange tokens could get tokens for other clients, or for any user.
 
 Keycloak only reads the bootstrap admin login on its very first start. `keycloak_admin_user` and `keycloak_admin_password` must match the current admin of the master realm, since the realm tasks log in with them.
 
 Galaxy offers login through the `semsec` realm next to its own accounts. The client is `galaxy`, with redirect URI `https://galaxy.semsec.bsc.es/authnz/keycloak/callback` and PKCE (S256). Its secret is `galaxy_keycloak_client_secret` in the secrets.
 
-The recryptor compute client uses a separate `recryptor_compute_client_secret` in the same out-of-Git secrets file. `openbao.yml` writes it to OpenBao, where the compute service reads it at startup. The compute service checks tokens with Keycloak over the internal network, at `semsec-keycloak:8443`, and trusts only the internal CA for it. Users sign in through `https://auth.semsec.bsc.es`. Before registration, confirm the exact callback with the recryptor owner and supply it as `recryptor_redirect_uri`. The proposed `https://localhost:61357/auth/callback` is not a confirmed deployment value.
+The recryptor compute client uses a separate `recryptor_compute_client_secret` in the same out-of-Git secrets file. `openbao.yml` writes it to OpenBao, where the compute service reads it at startup. The compute service checks tokens with Keycloak over the internal network, at `semsec-keycloak:8443`, and trusts only the internal CA for it. Users sign in through `https://auth.semsec.bsc.es`. The user service client `recryptor-user` is public, requires PKCE (S256) and accepts only the callback `recryptor_redirect_uri`, `https://localhost:61357/auth/callback`, where the user service listens.
 
 Before starting the authenticated recryptor, supply `recryptor_pulsar_host` as the confirmed private bind address. `recryptor_pulsar_client_certificate` names the public leaf delivered to the recryptor. The private port `61359`, certificate delivery, and access boundaries remain to be verified. The selected recryptor revision is not a deployment-approved release. Confirm its availability before deployment.
 
@@ -111,7 +111,7 @@ To set one up, in User, Preferences, Manage Your Remote File Sources, create one
 
 The same file also has a "FEGA Spain Outbox" template, for `outbox.spain.ega-archive.org` on port 2233, which takes the same EGA login. BSC opened port 22 and port 2233 from semsec-galaxy for these.
 
-The walltime limit is 1 hour. Galaxy only accepts compute keypairs valid for 1 day + the walltime + 1 hour, and the compute service only renews them in their last day, so authorizing fails for "walltime + 1 hour" before each renewal (see UPSTREAM.md). A short walltime keeps that window small.
+There is no walltime limit. Galaxy only accepts compute keypairs valid for 1 day + the walltime + 1 hour, which is 1 day + 1 hour without a limit, and the compute service only renews them in their last day. So authorizing fails for 1 hour before each renewal, and a protected job sent just before that hour must finish within it. The cause is in the recryptor ([issue 17](https://github.com/elixir-europe/crypt4gh-recryptor-service/issues/17)). Galaxy doesn't apply its walltime limit to Pulsar jobs, so a limit would only widen that window.
 
 ## Tests
 
@@ -163,3 +163,7 @@ Its settings are in `/srv/recryptor/usertest/c4gh_recryptor_user/c4gh_config.yml
 The user key pair is in `/srv/recryptor/usertest/c4gh_recryptor_user/user_keys/`. Without a terminal, the service cannot make a new pair. To start again with a new throwaway key, make it first, as `recryptor` in `/srv/recryptor/usertest`: `crypt4gh-keygen --nocrypt --sk c4gh_recryptor_user/user_keys/user_key.priv --pk c4gh_recryptor_user/user_keys/user_key.pub`.
 
 Results and open problems: [UPSTREAM.md](UPSTREAM.md).
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE), as for the [crypt4gh-recryptor-service](https://github.com/elixir-europe/crypt4gh-recryptor-service).
