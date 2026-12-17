@@ -20,7 +20,7 @@ In an Ubuntu (WSL) window:
 ```
 sudo apt update && sudo apt install -y mkcert libnss3-tools
 curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.local/bin/env
-uv tool install --python 3.12 --with fastapi==0.139.0 --with starlette==1.3.1 "git+https://github.com/elixir-europe/crypt4gh-recryptor-service@6768934c09fdf1e2c03a468f01b355fb62e312c8"
+uv tool install --python 3.12 --with fastapi==0.139.0 --with starlette==1.3.1 "git+https://github.com/elixir-europe/crypt4gh-recryptor-service@9f4167866829fe053e239e4b05858ae6e9f15785"
 uv tool install --python 3.12 crypt4gh
 ```
 
@@ -30,7 +30,7 @@ With [Homebrew](https://brew.sh):
 
 ```
 brew install mkcert nss uv
-uv tool install --python 3.12 --with fastapi==0.139.0 --with starlette==1.3.1 "git+https://github.com/elixir-europe/crypt4gh-recryptor-service@6768934c09fdf1e2c03a468f01b355fb62e312c8"
+uv tool install --python 3.12 --with fastapi==0.139.0 --with starlette==1.3.1 "git+https://github.com/elixir-europe/crypt4gh-recryptor-service@9f4167866829fe053e239e4b05858ae6e9f15785"
 uv tool install --python 3.12 crypt4gh
 ```
 
@@ -49,7 +49,7 @@ On Debian or Ubuntu (other distributions have `mkcert` and the NSS tools under s
 ```
 sudo apt update && sudo apt install -y mkcert libnss3-tools
 curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.local/bin/env
-uv tool install --python 3.12 --with fastapi==0.139.0 --with starlette==1.3.1 "git+https://github.com/elixir-europe/crypt4gh-recryptor-service@6768934c09fdf1e2c03a468f01b355fb62e312c8"
+uv tool install --python 3.12 --with fastapi==0.139.0 --with starlette==1.3.1 "git+https://github.com/elixir-europe/crypt4gh-recryptor-service@9f4167866829fe053e239e4b05858ae6e9f15785"
 uv tool install --python 3.12 crypt4gh
 ```
 
